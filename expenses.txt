@@ -1,0 +1,7 @@
+food, 150.0
+brakefast, 100.0
+lunch, 120.0, Food
+snacks, 100.0, Food, 2026-10-22
+metro, 40.0, Travel, 2026-10-27
+tshirt, 250.0, Shopping, 2026-10-27
+tshrit, 250.0, Shopping, 2026-10-27
