@@ -1,8 +1,6 @@
-
 import unittest
 from unittest.mock import patch, mock_open
 import main
-
 
 class TestExpenseTracker(unittest.TestCase):
 
@@ -15,7 +13,6 @@ class TestExpenseTracker(unittest.TestCase):
         saved_data = mock_file().write.call_args[0][0]
 
         self.assertIn("Lunch, 120.0, Food", saved_data)
-
 
     def test_monthly_report(self):
         with patch("builtins.input", return_value="2026-10"):
@@ -32,6 +29,54 @@ class TestExpenseTracker(unittest.TestCase):
         mock_print.assert_any_call(
             "Total expenses for 2026-10: ₹120.00"
         )
+    @patch("builtins.open", new_callable=mock_open)
+    @patch("builtins.input", side_effect=["Lunch", "abc"])
+    def test_invalid_amount_does_not_save(self, mock_input, mock_file):
+        main.add_expense()
+        mock_file.assert_not_called()
+    @patch("builtins.open", new_callable=mock_open)
+    @patch("builtins.input", side_effect=["Lunch", "0"])
+    def test_zero_amount_does_not_save(self, mock_input, mock_file):
+        main.add_expense()
+        mock_file.assert_not_called()
+    @patch("builtins.open", new_callable=mock_open)
+    @patch("builtins.input", side_effect=["", "120", "Food"])
+    def test_empty_expense_name_does_not_save(self, mock_input, mock_file):
+        main.add_expense()
+        mock_file.assert_not_called()
+    @patch("builtins.open", new_callable=mock_open)
+    @patch("builtins.input", side_effect=["Lunch", "120", ""])
+    def test_empty_category_does_not_save(self, mock_input, mock_file):
+        main.add_expense()
+        mock_file.assert_not_called()
+    @patch("builtins.open", new_callable=mock_open,
+           read_data="Lunch, 120.0, Food, 2026-10-30\nDinner, 80.0, Food, 2026-09-15\n")
+    @patch("builtins.print")
+    def test_total_expenses(self, mock_print, mock_file):
+        main.total_expenses()
 
+        mock_print.assert_called_with("Total expenses: ₹200.00")
+    @patch("builtins.input", return_value="Food")
+    @patch("builtins.open", new_callable=mock_open, read_data=
+           "Lunch, 120.0, Food, 2026-10-30\n"
+           "Bus, 50.0, Travel, 2026-10-30\n")
+    @patch("builtins.print")
+    def test_filter_by_category(self, mock_print, mock_file, mock_input):
+        main.filter_by_category()
+
+        printed_text = " ".join(
+            str(call) for call in mock_print.call_args_list
+        )
+
+        self.assertIn("Lunch", printed_text)
+        self.assertNotIn("Bus", printed_text)
+    @patch("builtins.input", return_value="October-2026")
+    @patch("builtins.print")
+    def test_invalid_month_format(self, mock_print, mock_input):
+        main.monthly_report()
+
+        mock_print.assert_any_call(
+            "Invalid month format. Use YYYY-MM."
+        )
 if __name__ == "__main__":
     unittest.main()
