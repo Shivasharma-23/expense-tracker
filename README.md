@@ -9,12 +9,21 @@ A beginner-friendly Python application to manage daily expenses.
 - Filter expenses by category
 - Validate expense amounts
 - Save expenses in a text file
+- Generate monthly expense reports
 
 ## Technologies Used
 - Python
 - File Handling
 - Unit Testing
 - Git and GitHub
+
+## Menu Options
+
+1. Add Expense
+2. View Expenses
+3. Total Expenses
+4. Filter By Category
+5. Monthly Report
 
 ## How to Run
 
