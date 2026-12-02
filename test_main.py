@@ -17,5 +17,21 @@ class TestExpenseTracker(unittest.TestCase):
         self.assertIn("Lunch, 120.0, Food", saved_data)
 
 
+    def test_monthly_report(self):
+        with patch("builtins.input", return_value="2026-10"):
+            with patch(
+                "builtins.open",
+                mock_open(read_data=
+                    "Lunch, 120.0, Food, 2026-10-30\n"
+                    "Dinner, 80.0, Food, 2026-09-15\n"
+                )
+            ):
+                with patch("builtins.print") as mock_print:
+                    main.monthly_report()
+
+        mock_print.assert_any_call(
+            "Total expenses for 2026-10: ₹120.00"
+        )
+
 if __name__ == "__main__":
     unittest.main()

@@ -97,21 +97,60 @@ def total_expenses():
     except FileNotFoundError:
         print("No expenses found.")
 
-print("=== Expense Tracker ===")
-print("1. Add Expense")
-print("2. View Expenses")
-print("3. Total Expenses")
-print("4. Filter By Category")
+def monthly_report():
+    month = input("Enter month (YYYY-MM), e.g. 2026-10: ").strip()
 
-choice = input("Choose an option: ")
+    try:
+        datetime.strptime(month, "%Y-%m")
+    except ValueError:
+        print("Invalid month format. Use YYYY-MM.")
+        return
 
-if choice == "1":
-    add_expense()
-elif choice == "2":
-    view_expenses()
-elif choice == "3":
-    total_expenses()
-elif choice == "4":
-    filter_by_category()
-else:
-    print("Invalid option!")
+    total = 0
+    found = False
+
+    try:
+        with open("expenses.txt", "r") as file:
+            print(f"\n--- Expense Report: {month} ---")
+
+            for line in file:
+                parts = line.strip().split(", ")
+
+                if len(parts) >= 4 and parts[3].startswith(month):
+                    total += float(parts[1])
+                    found = True
+
+        if found:
+            print(f"Total expenses for {month}: ₹{total:.2f}")
+        else:
+            print("No expenses found for this month.")
+
+    except FileNotFoundError:
+        print("No expense records found.")
+
+def main():
+    print("=== Expense Tracker ===")
+    print("1. Add Expense")
+    print("2. View Expenses")
+    print("3. Total Expenses")
+    print("4. Filter By Category")
+    print("5. Monthly Report")
+
+    choice = input("Choose an option: ")
+
+    if choice == "1":
+        add_expense()
+    elif choice == "2":
+        view_expenses()
+    elif choice == "3":
+        total_expenses()
+    elif choice == "4":
+        filter_by_category()
+    elif choice == "5":
+        monthly_report()
+    else:
+        print("Invalid option!")
+
+
+if __name__ == "__main__":
+    main()
