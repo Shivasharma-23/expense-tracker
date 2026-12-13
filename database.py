@@ -9,7 +9,13 @@ def create_database():
             name TEXT NOT NULL,
             amount REAL NOT NULL,
             category TEXT NOT NULL,
-            date TEXT NOT NULL
+            date TEXT NOT NULL  
+        )
+    """)
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS budgets (
+        month TEXT PRIMARY KEY,
+        amount REAL NOT NULL
         )
     """)
     connection.commit()
@@ -67,6 +73,54 @@ def delete_expense_db(expense_id):
     connection.close()
 
     return deleted
+def set_monthly_budget(month, amount):
+    connection = sqlite3.connect("expenses.db")
+    cursor = connection.cursor()
+
+    cursor.execute(
+        """
+        INSERT INTO budgets (month, amount)
+        VALUES (?, ?)
+        ON CONFLICT(month)
+        DO UPDATE SET amount = excluded.amount
+        """,
+        (month, amount)
+    )
+
+    connection.commit()
+    connection.close()
+
+
+def get_monthly_budget(month):
+    connection = sqlite3.connect("expenses.db")
+    cursor = connection.cursor()
+
+    cursor.execute(
+        "SELECT amount FROM budgets WHERE month = ?",
+        (month,)
+    )
+
+    result = cursor.fetchone()
+    connection.close()
+
+    return result[0] if result else None
+def get_monthly_spending(month):
+    connection = sqlite3.connect("expenses.db")
+    cursor = connection.cursor()
+
+    cursor.execute(
+        """
+        SELECT SUM(amount)
+        FROM expenses
+        WHERE date LIKE ?
+        """,
+        (f"{month}%",)
+    )
+
+    result = cursor.fetchone()
+    connection.close()
+
+    return result[0] if result[0] is not None else 0
 if __name__ == "__main__":
     create_database()
     print("Database created successfully!")

@@ -1,5 +1,5 @@
 from datetime import datetime
-from database import add_expense_db, update_expense_db
+from database import add_expense_db, update_expense_db, set_monthly_budget, get_monthly_budget, get_monthly_spending
 from database import create_database, add_expense_db, get_expenses_db, update_expense_db, delete_expense_db
 
 def add_expense():
@@ -183,6 +183,53 @@ def delete_expense():
         print("Expense deleted successfully!")
     else:
         print("Expense could not be deleted.")
+def set_budget():
+    month = input("Enter month (YYYY-MM): ").strip()
+
+    try:
+        datetime.strptime(month, "%Y-%m")
+    except ValueError:
+        print("Invalid month format. Use YYYY-MM.")
+        return
+
+    try:
+        amount = float(input("Enter monthly budget (₹): "))
+        if amount <= 0:
+            print("Budget must be greater than zero.")
+            return
+    except ValueError:
+        print("Invalid budget amount.")
+        return
+
+    set_monthly_budget(month, amount)
+    print(f"Budget for {month} set to ₹{amount:.2f}")
+def budget_status():
+    month = input("Enter month (YYYY-MM): ").strip()
+
+    try:
+        datetime.strptime(month, "%Y-%m")
+    except ValueError:
+        print("Invalid month format. Use YYYY-MM.")
+        return
+
+    budget = get_monthly_budget(month)
+
+    if budget is None:
+        print(f"No budget set for {month}.")
+        return
+
+    spending = get_monthly_spending(month)
+    remaining = budget - spending
+
+    print(f"\nBudget for {month}: ₹{budget:.2f}")
+    print(f"Total spent: ₹{spending:.2f}")
+    print(f"Remaining: ₹{remaining:.2f}")
+
+    if remaining < 0:
+        print("Warning: You exceeded your monthly budget!")
+    else:
+        print("You are within your budget.")
+
 def main():
     print("=== Expense Tracker ===")
     print("1. Add Expense")
@@ -192,6 +239,8 @@ def main():
     print("5. Monthly Report")
     print("6. Update Expense")
     print("7. Delete Expense")
+    print("8. Set Monthly Budget")
+    print("9. View Budget Status")
 
     choice = input("Choose an option: ")
 
@@ -209,9 +258,13 @@ def main():
         update_expense()
     elif choice == "7":
         delete_expense()
+    elif choice == "8":
+        set_budget()
+    elif choice == "9":
+        budget_status()
     else:
         print("Invalid option!")
 
-
 if __name__ == "__main__":
+    create_database()
     main()

@@ -127,5 +127,32 @@ class TestExpenseTracker(unittest.TestCase):
 
             mock_delete.assert_called_once_with(1)
             mock_print.assert_any_call("Expense deleted successfully!")
+    def test_set_budget(self):
+        import main
+        from unittest.mock import patch
+
+        with patch("main.set_monthly_budget") as mock_set_budget, \
+             patch("builtins.input", side_effect=["2026-12", "6000"]), \
+             patch("builtins.print") as mock_print:
+
+            main.set_budget()
+
+            mock_set_budget.assert_called_once_with("2026-12", 6000.0)
+            print(mock_print.call_args_list)
+    def test_budget_status(self):
+        import main
+        from unittest.mock import patch
+
+        with patch("main.get_monthly_budget", return_value=6000), \
+             patch("main.get_monthly_spending", return_value=2500), \
+             patch("builtins.input", return_value="2026-12"), \
+             patch("builtins.print") as mock_print:
+
+            main.budget_status()
+
+            mock_print.assert_any_call("Total spent: ₹2500.00")
+            mock_print.assert_any_call("Remaining: ₹3500.00")
+            mock_print.assert_any_call("You are within your budget.")
+    
 if __name__ == "__main__":
     unittest.main()
