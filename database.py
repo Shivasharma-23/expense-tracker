@@ -53,6 +53,20 @@ def update_expense_db(expense_id, name, amount, category, date):
     connection.close()
 
     return updated
+def delete_expense_db(expense_id):
+    connection = sqlite3.connect("expenses.db")
+    cursor = connection.cursor()
+
+    cursor.execute(
+        "DELETE FROM expenses WHERE id = ?",
+        (expense_id,)
+    )
+
+    connection.commit()
+    deleted = cursor.rowcount
+    connection.close()
+
+    return deleted
 if __name__ == "__main__":
     create_database()
     print("Database created successfully!")

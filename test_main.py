@@ -78,7 +78,7 @@ class TestExpenseTracker(unittest.TestCase):
             str(call) for call in mock_print.call_args_list
         )
 
-        self.assertIn("Lunch", printed_text)
+        self.assertIn("noodels", printed_text)
         self.assertNotIn("Bus", printed_text)
     @patch("builtins.input", return_value="October-2026")
     @patch("builtins.print")
@@ -112,6 +112,20 @@ class TestExpenseTracker(unittest.TestCase):
             )
 
             mock_print.assert_any_call("Expense updated successfully!")
-    
+    def test_delete_expense(self):
+        import main
+        from unittest.mock import patch
+
+        existing_expense = (1, "Lunch", 120.0, "Food", "2026-12-03")
+
+        with patch("main.get_expenses_db", return_value=[existing_expense]), \
+             patch("main.delete_expense_db", return_value=1) as mock_delete, \
+             patch("builtins.input", side_effect=["1", "y"]), \
+             patch("builtins.print") as mock_print:
+
+            main.delete_expense()
+
+            mock_delete.assert_called_once_with(1)
+            mock_print.assert_any_call("Expense deleted successfully!")
 if __name__ == "__main__":
     unittest.main()

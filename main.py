@@ -1,6 +1,6 @@
 from datetime import datetime
 from database import add_expense_db, update_expense_db
-from database import create_database, add_expense_db, get_expenses_db
+from database import create_database, add_expense_db, get_expenses_db, update_expense_db, delete_expense_db
 
 def add_expense():
     expense_name = input("Enter expense name: ").strip()
@@ -151,6 +151,38 @@ def update_expense():
         print("Expense updated successfully!")
     else:
         print("Expense could not be updated.")
+def delete_expense():
+    expenses = get_expenses_db()
+
+    if not expenses:
+        print("No expenses found.")
+        return
+    try:
+        expense_id = int(input("Enter expense ID to delete: "))
+    except ValueError:
+        print("Invalid ID.")
+        return
+    existing = next(
+        (expense for expense in expenses if expense[0] == expense_id),
+        None
+    )
+
+    if existing is None:
+        print("Expense ID not found.")
+        return
+    confirm = input(
+        f"Delete '{existing[1]}' costing ₹{existing[2]}? (y/n): "
+    ).strip().lower()
+
+    if confirm != "y":
+        print("Deletion cancelled.")
+        return
+    deleted = delete_expense_db(expense_id)
+
+    if deleted:
+        print("Expense deleted successfully!")
+    else:
+        print("Expense could not be deleted.")
 def main():
     print("=== Expense Tracker ===")
     print("1. Add Expense")
@@ -159,6 +191,7 @@ def main():
     print("4. Filter By Category")
     print("5. Monthly Report")
     print("6. Update Expense")
+    print("7. Delete Expense")
 
     choice = input("Choose an option: ")
 
@@ -174,6 +207,8 @@ def main():
         monthly_report()
     elif choice == "6":
         update_expense()
+    elif choice == "7":
+        delete_expense()
     else:
         print("Invalid option!")
 
