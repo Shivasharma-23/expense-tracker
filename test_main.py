@@ -153,6 +153,30 @@ class TestExpenseTracker(unittest.TestCase):
             mock_print.assert_any_call("Total spent: ₹2500.00")
             mock_print.assert_any_call("Remaining: ₹3500.00")
             mock_print.assert_any_call("You are within your budget.")
+    def test_export_expenses_csv(self):
+        import main
+        import csv
+        import os
+        from unittest.mock import patch
+
+        expenses = [
+            (1, "Lunch", 120.0, "Food", "2026-12-03")
+        ]
+
+        with patch("main.get_expenses_db", return_value=expenses), \
+             patch("builtins.print"):
+
+            main.export_expenses_csv()
+
+        self.assertTrue(os.path.exists("expenses_export.csv"))
+
+        with open("expenses_export.csv", newline="", encoding="utf-8") as file:
+            reader = list(csv.reader(file))
+
+        self.assertEqual(reader[0], ["ID", "Name", "Amount", "Category", "Date"])
+        self.assertEqual(reader[1][1], "Lunch")
+
+        os.remove("expenses_export.csv")
     
 if __name__ == "__main__":
     unittest.main()

@@ -1,3 +1,4 @@
+import csv
 from datetime import datetime
 from database import add_expense_db, update_expense_db, set_monthly_budget, get_monthly_budget, get_monthly_spending
 from database import create_database, add_expense_db, get_expenses_db, update_expense_db, delete_expense_db
@@ -229,7 +230,20 @@ def budget_status():
         print("Warning: You exceeded your monthly budget!")
     else:
         print("You are within your budget.")
+def export_expenses_csv():
+    expenses = get_expenses_db()
 
+    if not expenses:
+        print("No expenses found to export.")
+        return
+
+    with open("expenses_export.csv", "w", newline="", encoding="utf-8") as file:
+        writer = csv.writer(file)
+
+        writer.writerow(["ID", "Name", "Amount", "Category", "Date"])
+        writer.writerows(expenses)
+
+    print("Expenses exported successfully to expenses_export.csv")
 def main():
     print("=== Expense Tracker ===")
     print("1. Add Expense")
@@ -241,6 +255,7 @@ def main():
     print("7. Delete Expense")
     print("8. Set Monthly Budget")
     print("9. View Budget Status")
+    print("10. Export Expenses to CSV")
 
     choice = input("Choose an option: ")
 
@@ -262,6 +277,8 @@ def main():
         set_budget()
     elif choice == "9":
         budget_status()
+    elif choice == "10":
+        export_expenses_csv()
     else:
         print("Invalid option!")
 
