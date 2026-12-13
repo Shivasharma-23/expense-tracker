@@ -2,3 +2,4 @@ __pycache__/
 *.pyc
 expenses.txt
 .venv/
+expenses.db

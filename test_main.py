@@ -4,24 +4,28 @@ import main
 
 class TestExpenseTracker(unittest.TestCase):
 
-    @patch("builtins.open", new_callable=mock_open)
+    @patch("main.add_expense_db")
     @patch("builtins.input", side_effect=["Lunch", "120", "Food"])
-    def test_add_expense(self, mock_input, mock_file):
+    def test_add_expense(self, mock_input, mock_add_expense_db):
         main.add_expense()
 
-        mock_file().write.assert_called_once()
-        saved_data = mock_file().write.call_args[0][0]
+        mock_add_expense_db.assert_called_once()
 
-        self.assertIn("Lunch, 120.0, Food", saved_data)
+        args = mock_add_expense_db.call_args[0]
+
+        self.assertEqual(args[0], "Lunch")
+        self.assertEqual(args[1], 120.0)
+        self.assertEqual(args[2], "Food")
+        self.assertRegex(args[3], r"\d{4}-\d{2}-\d{2}")
 
     def test_monthly_report(self):
         with patch("builtins.input", return_value="2026-10"):
             with patch(
-                "builtins.open",
-                mock_open(read_data=
-                    "Lunch, 120.0, Food, 2026-10-30\n"
-                    "Dinner, 80.0, Food, 2026-09-15\n"
-                )
+                "main.get_expenses_db",
+                return_value=[
+                    (1, "Lunch", 120.0, "Food", "2026-10-30"),
+                    (2, "Dinner", 80.0, "Food", "2026-09-15"),
+                ],
             ):
                 with patch("builtins.print") as mock_print:
                     main.monthly_report()
@@ -49,17 +53,23 @@ class TestExpenseTracker(unittest.TestCase):
     def test_empty_category_does_not_save(self, mock_input, mock_file):
         main.add_expense()
         mock_file.assert_not_called()
-    @patch("builtins.open", new_callable=mock_open,
-           read_data="Lunch, 120.0, Food, 2026-10-30\nDinner, 80.0, Food, 2026-09-15\n")
-    @patch("builtins.print")
-    def test_total_expenses(self, mock_print, mock_file):
-        main.total_expenses()
+    
+    def test_total_expenses(self):
+        with patch(
+            "main.get_expenses_db",
+            return_value=[
+                (1, "Lunch", 120.0, "Food", "2026-10-30"),
+                (2, "Dinner", 80.0, "Food", "2026-09-15"),
+            ],
+        ):
+            with patch("builtins.print") as mock_print:
+                main.total_expenses()
 
         mock_print.assert_called_with("Total expenses: ₹200.00")
     @patch("builtins.input", return_value="Food")
     @patch("builtins.open", new_callable=mock_open, read_data=
-           "Lunch, 120.0, Food, 2026-10-30\n"
-           "Bus, 50.0, Travel, 2026-10-30\n")
+               "Lunch, 120.0, Food, 2026-10-30\n"
+               "Bus, 50.0, Travel, 2026-10-30\n")
     @patch("builtins.print")
     def test_filter_by_category(self, mock_print, mock_file, mock_input):
         main.filter_by_category()
@@ -78,5 +88,6 @@ class TestExpenseTracker(unittest.TestCase):
         mock_print.assert_any_call(
             "Invalid month format. Use YYYY-MM."
         )
+        
 if __name__ == "__main__":
     unittest.main()

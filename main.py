@@ -1,5 +1,6 @@
 from datetime import datetime
-
+from database import add_expense_db
+from database import create_database, add_expense_db, get_expenses_db
 
 def add_expense():
     expense_name = input("Enter expense name: ").strip()
@@ -28,77 +29,64 @@ def add_expense():
 
     date = datetime.now().strftime("%Y-%m-%d")
 
-    with open("expenses.txt", "a") as file:
-        file.write(f"{expense_name}, {amount}, {category}, {date}\n")
+    add_expense_db(expense_name, amount, category, date)
 
     print("Expense saved successfully!")
     print("Date:", date)
 
 def view_expenses():
-    try:
-        with open("expenses.txt", "r") as file:
-            lines = file.readlines()
+    expenses = get_expenses_db()
 
-        if not lines:
-            print("No expenses found.")
-            return
+    if not expenses:
+        print("No expenses found.")
+        return
 
-        print("\n--- All Expenses ---")
+    print("\n--- All Expenses ---")
 
-        for line in lines:
-            parts = line.strip().split(", ")
-
-            name = parts[0]
-            amount = parts[1]
-            category = parts[2] if len(parts) > 2 else "Uncategorized"
-            date = parts[3] if len(parts) > 3 else "Unknown"
-
-            print(
-                f"Name: {name} | Amount: ₹{amount} | "
-                f"Category: {category} | Date: {date}"
-            )
-
-    except FileNotFoundError:
-        print("No expenses found. Add an expense first.")
+    for expense in expenses:
+        print(
+            f"ID: {expense[0]} | "
+            f"Name: {expense[1]} | "
+            f"Amount: ₹{expense[2]} | "
+            f"Category: {expense[3]} | "
+            f"Date: {expense[4]}"
+        )
 
 def filter_by_category():
     category = input("Enter category to search: ").strip().lower()
 
-    try:
-        with open("expenses.txt", "r") as file:
-            found = False
+    expenses = get_expenses_db()
 
-            print(f"\n--- {category.title()} Expenses ---")
+    found = False
 
-            for line in file:
-                parts = line.strip().split(", ")
+    print(f"\n--- {category.title()} Expenses ---")
 
-                if len(parts) >= 3 and parts[2].lower() == category:
-                    print(f"Name: {parts[0]} | Amount: ₹{parts[1]} | Category: {parts[2]}")
-                    found = True
+    for expense in expenses:
+        if expense[3].lower() == category:
+            print(
+                f"Name: {expense[1]} | "
+                f"Amount: ₹{expense[2]} | "
+                f"Category: {expense[3]} | "
+                f"Date: {expense[4]}"
+            )
+            found = True
 
-            if not found:
-                print("No expenses found in this category.")
-
-    except FileNotFoundError:
-        print("No expenses found. Add an expense first.")
+    if not found:
+        print("No expenses found in this category.")
 
 def total_expenses():
-    total = 0
+    expenses = get_expenses_db()
 
-    try:
-        with open("expenses.txt", "r") as file:
-            for line in file:
-                parts = line.strip().split(", ")
-                total += float(parts[1])
-
-        print(f"Total expenses: ₹{total:.2f}")
-
-    except FileNotFoundError:
+    if not expenses:
         print("No expenses found.")
+        return
+
+    total = sum(expense[2] for expense in expenses)
+
+    print(f"Total expenses: ₹{total:.2f}")
 
 def monthly_report():
-    month = input("Enter month (YYYY-MM), e.g. 2026-10: ").strip()
+    month = input("Enter month (YYYY-MM), e.g. 2026-12: ").strip()
 
     try:
         datetime.strptime(month, "%Y-%m")
@@ -106,27 +94,20 @@ def monthly_report():
         print("Invalid month format. Use YYYY-MM.")
         return
 
-    total = 0
+    expenses = get_expenses_db()
+
+    monthly_total = 0
     found = False
 
-    try:
-        with open("expenses.txt", "r") as file:
-            print(f"\n--- Expense Report: {month} ---")
+    for expense in expenses:
+        if expense[4].startswith(month):
+            monthly_total += expense[2]
+            found = True
 
-            for line in file:
-                parts = line.strip().split(", ")
-
-                if len(parts) >= 4 and parts[3].startswith(month):
-                    total += float(parts[1])
-                    found = True
-
-        if found:
-            print(f"Total expenses for {month}: ₹{total:.2f}")
-        else:
-            print("No expenses found for this month.")
-
-    except FileNotFoundError:
-        print("No expense records found.")
+    if found:
+        print(f"Total expenses for {month}: ₹{monthly_total:.2f}")
+    else:
+        print("No expenses found for this month.")
 
 def main():
     print("=== Expense Tracker ===")
