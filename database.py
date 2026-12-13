@@ -35,6 +35,24 @@ def get_expenses_db():
     connection.close()
 
     return expenses
+def update_expense_db(expense_id, name, amount, category, date):
+    connection = sqlite3.connect("expenses.db")
+    cursor = connection.cursor()
+
+    cursor.execute(
+        """
+        UPDATE expenses
+        SET name = ?, amount = ?, category = ?, date = ?
+        WHERE id = ?
+        """,
+        (name, amount, category, date, expense_id)
+    )
+
+    connection.commit()
+    updated = cursor.rowcount
+    connection.close()
+
+    return updated
 if __name__ == "__main__":
     create_database()
     print("Database created successfully!")

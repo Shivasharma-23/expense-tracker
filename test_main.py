@@ -88,6 +88,30 @@ class TestExpenseTracker(unittest.TestCase):
         mock_print.assert_any_call(
             "Invalid month format. Use YYYY-MM."
         )
-        
+    def test_total_expenses_empty_database(self):
+        with patch("main.get_expenses_db", return_value=[]):
+            with patch("builtins.print") as mock_print:
+                main.total_expenses()
+
+        mock_print.assert_called_with("No expenses found.")
+    def test_update_expense(self):
+        from unittest.mock import patch
+        import main
+
+        existing_expense = (1, "Lunch", 120.0, "Food", "2026-12-03")
+
+        with patch("main.get_expenses_db", return_value=[existing_expense]), \
+             patch("main.update_expense_db") as mock_update, \
+             patch("builtins.input", side_effect=["1", "Updated lunch", "150", "Food"]), \
+             patch("builtins.print") as mock_print:
+
+            main.update_expense()
+
+            mock_update.assert_called_once_with(
+                1, "Updated lunch", 150.0, "Food", "2026-12-03"
+            )
+
+            mock_print.assert_any_call("Expense updated successfully!")
+    
 if __name__ == "__main__":
     unittest.main()

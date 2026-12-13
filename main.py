@@ -1,5 +1,5 @@
 from datetime import datetime
-from database import add_expense_db
+from database import add_expense_db, update_expense_db
 from database import create_database, add_expense_db, get_expenses_db
 
 def add_expense():
@@ -108,7 +108,49 @@ def monthly_report():
         print(f"Total expenses for {month}: ₹{monthly_total:.2f}")
     else:
         print("No expenses found for this month.")
+def update_expense():
+    expenses = get_expenses_db()
+    if not expenses:
+        print("No expenses found.")
+        return
 
+    try:
+        expense_id = int(input("Enter expense ID to update: "))
+    except ValueError:
+        print("Invalid ID.")
+        return
+    existing = next(
+        (expense for expense in expenses if expense[0] == expense_id),
+        None
+    )
+
+    if existing is None:
+        print("Expense ID not found.")
+        return
+
+    name = input(f"Enter new name [{existing[1]}]: ").strip()
+    amount_input = input(f"Enter new amount [{existing[2]}]: ").strip()
+    category = input(f"Enter new category [{existing[3]}]: ").strip()
+
+    name = name or existing[1]
+    category = category or existing[3]
+    try:
+        amount = float(amount_input) if amount_input else existing[2]
+        if amount <= 0:
+            print("Amount must be greater than zero.")
+            return
+    except ValueError:
+        print("Invalid amount.")
+        return
+
+    updated = update_expense_db(
+        expense_id, name, amount, category, existing[4]
+    )
+
+    if updated:
+        print("Expense updated successfully!")
+    else:
+        print("Expense could not be updated.")
 def main():
     print("=== Expense Tracker ===")
     print("1. Add Expense")
@@ -116,6 +158,7 @@ def main():
     print("3. Total Expenses")
     print("4. Filter By Category")
     print("5. Monthly Report")
+    print("6. Update Expense")
 
     choice = input("Choose an option: ")
 
@@ -129,6 +172,8 @@ def main():
         filter_by_category()
     elif choice == "5":
         monthly_report()
+    elif choice == "6":
+        update_expense()
     else:
         print("Invalid option!")
 
