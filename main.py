@@ -1,4 +1,6 @@
 import csv
+import matplotlib.pyplot as plt
+from database import get_category_spending
 from datetime import datetime
 from database import add_expense_db, update_expense_db, set_monthly_budget, get_monthly_budget, get_monthly_spending
 from database import create_database, add_expense_db, get_expenses_db, update_expense_db, delete_expense_db
@@ -300,6 +302,40 @@ def expense_analytics():
     for category, amount in category_totals:
         percentage = (amount / total_spending) * 100
         print(f"{category}: ₹{amount:.2f} ({percentage:.1f}%)")
+def show_category_pie_chart():
+    category_data = get_category_spending()
+
+    if not category_data:
+        print("No expense data available for chart.")
+        return
+
+    categories = [item[0] for item in category_data]
+    amounts = [item[1] for item in category_data]
+
+    plt.figure(figsize=(8, 8))
+    plt.pie(amounts, labels=categories, autopct="%1.1f%%")
+    plt.title("Expenses by Category")
+    plt.savefig("category_pie_chart.png", bbox_inches="tight")
+    plt.show()
+def show_category_bar_chart():
+    category_data = get_category_spending()
+
+    if not category_data:
+        print("No expense data available for chart.")
+        return
+
+    categories = [item[0] for item in category_data]
+    amounts = [item[1] for item in category_data]
+
+    plt.figure(figsize=(10, 6))
+    plt.bar(categories, amounts)
+    plt.xlabel("Category")
+    plt.ylabel("Amount Spent")
+    plt.title("Spending by Category")
+    plt.xticks(rotation=45)
+    plt.tight_layout()
+    plt.savefig("category_bar_chart.png", bbox_inches="tight")
+    plt.show()
 
 def main():
     print("=== Expense Tracker ===")
@@ -315,6 +351,8 @@ def main():
     print("10. Export Expenses to CSV")
     print("11. Filter Expenses by Date Range")
     print("12. Expense Analytics")
+    print("13. Show Category Pie Chart")
+    print("14. Show Category Bar Chart")
 
     choice = input("Choose an option: ")
 
@@ -342,6 +380,11 @@ def main():
         filter_by_date_range()
     elif choice == "12":
         expense_analytics()
+    elif choice == "13":
+        show_category_pie_chart()
+    elif choice == "14":
+        show_category_bar_chart()
+
     else:
         print("Invalid option!")
 
