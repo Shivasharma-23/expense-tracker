@@ -2,7 +2,12 @@ import csv
 from datetime import datetime
 from database import add_expense_db, update_expense_db, set_monthly_budget, get_monthly_budget, get_monthly_spending
 from database import create_database, add_expense_db, get_expenses_db, update_expense_db, delete_expense_db
-
+from database import (
+    create_database,
+    add_expense_db,
+    get_expenses_db,
+    get_expenses_by_date_range, get_category_spending
+)
 def add_expense():
     expense_name = input("Enter expense name: ").strip()
 
@@ -244,6 +249,58 @@ def export_expenses_csv():
         writer.writerows(expenses)
 
     print("Expenses exported successfully to expenses_export.csv")
+def filter_by_date_range():
+    start_date = input("Enter start date (YYYY-MM-DD): ").strip()
+    end_date = input("Enter end date (YYYY-MM-DD): ").strip()
+
+    try:
+        start = datetime.strptime(start_date, "%Y-%m-%d")
+        end = datetime.strptime(end_date, "%Y-%m-%d")
+    except ValueError:
+        print("Invalid date format. Use YYYY-MM-DD.")
+        return
+
+    if start > end:
+        print("Start date cannot be after end date.")
+        return
+
+    expenses = get_expenses_by_date_range(start_date, end_date)
+
+    if not expenses:
+        print("No expenses found in this date range.")
+        return
+
+    total = 0
+
+    print(f"\nExpenses from {start_date} to {end_date}"
+    )
+    for expense in expenses:
+        print(
+            f"ID: {expense[0]} | {expense[1]} | "
+            f"₹{expense[2]:.2f} | {expense[3]} | {expense[4]}"
+        )
+        total += expense[2]
+
+    print(f"Total spent: ₹{total:.2f}")
+def expense_analytics():
+    category_totals = get_category_spending()
+
+    if not category_totals:
+        print("No expenses found.")
+        return
+
+    total_spending = sum(amount for _, amount in category_totals)
+    highest_category, highest_amount = category_totals[0]
+
+    print("\n===== Expense Analytics =====")
+    print(f"Total spending: ₹{total_spending:.2f}")
+    print(f"Highest spending category: {highest_category} (₹{highest_amount:.2f})")
+    print("\nCategory Breakdown:")
+
+    for category, amount in category_totals:
+        percentage = (amount / total_spending) * 100
+        print(f"{category}: ₹{amount:.2f} ({percentage:.1f}%)")
+
 def main():
     print("=== Expense Tracker ===")
     print("1. Add Expense")
@@ -256,6 +313,8 @@ def main():
     print("8. Set Monthly Budget")
     print("9. View Budget Status")
     print("10. Export Expenses to CSV")
+    print("11. Filter Expenses by Date Range")
+    print("12. Expense Analytics")
 
     choice = input("Choose an option: ")
 
@@ -279,6 +338,10 @@ def main():
         budget_status()
     elif choice == "10":
         export_expenses_csv()
+    elif choice == "11":
+        filter_by_date_range()
+    elif choice == "12":
+        expense_analytics()
     else:
         print("Invalid option!")
 

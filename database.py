@@ -119,8 +119,40 @@ def get_monthly_spending(month):
 
     result = cursor.fetchone()
     connection.close()
+def get_expenses_by_date_range(start_date, end_date):
+    connection = sqlite3.connect("expenses.db")
+    cursor = connection.cursor()
 
+    cursor.execute(
+        """
+        SELECT id, name, amount, category, date
+        FROM expenses
+        WHERE date BETWEEN ? AND ?
+        ORDER BY date
+        """,
+        (start_date, end_date)
+    )
+
+    expenses = cursor.fetchall()
+    connection.close()
+
+    return expenses
     return result[0] if result[0] is not None else 0
+def get_category_spending():
+    connection = sqlite3.connect("expenses.db")
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        SELECT category, SUM(amount)
+        FROM expenses
+        GROUP BY category
+        ORDER BY SUM(amount) DESC
+    """)
+
+    results = cursor.fetchall()
+    connection.close()
+
+    return results
 if __name__ == "__main__":
     create_database()
     print("Database created successfully!")

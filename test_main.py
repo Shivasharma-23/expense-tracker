@@ -177,6 +177,43 @@ class TestExpenseTracker(unittest.TestCase):
         self.assertEqual(reader[1][1], "Lunch")
 
         os.remove("expenses_export.csv")
-    
+    def test_filter_by_date_range(self):
+        import main
+        from unittest.mock import patch
+
+        expenses = [
+            (1, "Lunch", 120.0, "Food", "2026-12-05"),
+            (2, "Bus", 40.0, "Travel", "2026-12-08"),
+        ]
+
+        with patch("main.get_expenses_by_date_range", return_value=expenses) as mock_db, \
+             patch("builtins.input", side_effect=["2026-12-01", "2026-12-10"]), \
+             patch("builtins.print") as mock_print:
+
+            main.filter_by_date_range()
+
+            mock_db.assert_called_once_with("2026-12-01", "2026-12-10")
+            mock_print.assert_any_call("Total spent: ₹160.00")
+    def test_expense_analytics(self):
+        import main
+        from unittest.mock import patch
+
+        category_totals = [
+            ("Food", 3000.0),
+            ("Travel", 1000.0),
+            ("Shopping", 500.0),
+        ]
+
+        with patch("main.get_category_spending", return_value=category_totals), \
+             patch("builtins.print") as mock_print:
+
+            main.expense_analytics()
+
+            mock_print.assert_any_call("Total spending: ₹4500.00")
+            mock_print.assert_any_call(
+                "Highest spending category: Food (₹3000.00)"
+            )
+            mock_print.assert_any_call("Food: ₹3000.00 (66.7%)")
+
 if __name__ == "__main__":
     unittest.main()
