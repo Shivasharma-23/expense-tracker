@@ -5,7 +5,11 @@ from datetime import datetime
 from database import update_expense_db, set_monthly_budget, get_monthly_budget, get_monthly_spending
 from database import create_database, add_expense_db, get_expenses_db, update_expense_db, delete_expense_db
 from database import (
-    get_expenses_by_date_range, get_category_spending
+    get_expenses_by_date_range, get_category_spending)
+import logging
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s - %(levelname)s - %(message)s",
 )
 def add_expense():
     expense_name = input("Enter expense name: ").strip()
@@ -36,7 +40,7 @@ def add_expense():
 
     add_expense_db(expense_name, amount, category, date)
 
-    print("Expense saved successfully!")
+    logging.info("Expense added successfully")
     print("Date:", date)
 
 def view_expenses():
@@ -408,4 +412,5 @@ def main():
 
 if __name__ == "__main__":
     create_database()
+    logging.info("Expense Tracker application started")
     main()
