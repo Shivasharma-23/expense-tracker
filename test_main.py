@@ -214,6 +214,31 @@ class TestExpenseTracker(unittest.TestCase):
                 "Highest spending category: Food (₹3000.00)"
             )
             mock_print.assert_any_call("Food: ₹3000.00 (66.7%)")
+    def test_show_daily_spending_chart(self):
+        import main
+        from unittest.mock import patch
 
+        daily_data = [
+            ("2026-12-01", 120.0),
+            ("2026-12-02", 80.0),
+        ]
+
+        with patch("main.get_daily_spending", return_value=daily_data), \
+             patch("main.plt.figure"), \
+             patch("main.plt.plot"), \
+             patch("main.plt.xlabel"), \
+             patch("main.plt.ylabel"), \
+             patch("main.plt.title"), \
+             patch("main.plt.xticks"), \
+             patch("main.plt.tight_layout"), \
+             patch("main.plt.savefig") as mock_savefig, \
+             patch("main.plt.show"):
+
+            main.show_daily_spending_chart()
+
+            mock_savefig.assert_called_once_with(
+                "daily_spending_chart.png",
+                bbox_inches="tight"
+            )
 if __name__ == "__main__":
     unittest.main()

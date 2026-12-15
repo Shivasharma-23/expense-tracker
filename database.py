@@ -153,6 +153,22 @@ def get_category_spending():
     connection.close()
 
     return results
+def get_daily_spending():
+    conn = sqlite3.connect("expenses.db")
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        SELECT date, SUM(amount)
+        FROM expenses
+        GROUP BY date
+        ORDER BY date
+    """)
+
+    results = cursor.fetchall()
+    conn.close()
+
+    return results
+
 if __name__ == "__main__":
     create_database()
     print("Database created successfully!")

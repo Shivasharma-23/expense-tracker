@@ -1,6 +1,6 @@
 import csv
 import matplotlib.pyplot as plt
-from database import get_category_spending
+from database import get_category_spending, get_daily_spending
 from datetime import datetime
 from database import add_expense_db, update_expense_db, set_monthly_budget, get_monthly_budget, get_monthly_spending
 from database import create_database, add_expense_db, get_expenses_db, update_expense_db, delete_expense_db
@@ -336,7 +336,26 @@ def show_category_bar_chart():
     plt.tight_layout()
     plt.savefig("category_bar_chart.png", bbox_inches="tight")
     plt.show()
+def show_daily_spending_chart():
+    daily_data = get_daily_spending()
 
+    if not daily_data:
+        print("No expense data available for chart.")
+        return
+
+    dates = [item[0] for item in daily_data]
+    amounts = [item[1] for item in daily_data]
+
+    plt.figure(figsize=(10, 6))
+    plt.plot(dates, amounts, marker="o")
+    plt.xlabel("Date")
+    plt.ylabel("Amount Spent")
+    plt.title("Daily Spending Trend")
+    plt.xticks(rotation=45)
+    plt.tight_layout()
+
+    plt.savefig("daily_spending_chart.png", bbox_inches="tight")
+    plt.show()
 def main():
     print("=== Expense Tracker ===")
     print("1. Add Expense")
@@ -353,6 +372,7 @@ def main():
     print("12. Expense Analytics")
     print("13. Show Category Pie Chart")
     print("14. Show Category Bar Chart")
+    print("15. Show Daily Spending Trend")
 
     choice = input("Choose an option: ")
 
@@ -384,7 +404,8 @@ def main():
         show_category_pie_chart()
     elif choice == "14":
         show_category_bar_chart()
-
+    elif choice == "15":
+        show_daily_spending_chart()
     else:
         print("Invalid option!")
 
