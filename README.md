@@ -78,3 +78,14 @@ The application uses SQLite for persistent expense and budget storage. The datab
 Shiva Sharma
 
 GitHub: [Shivasharma-23](https://github.com/Shivasharma-23)
+
+## Screenshots
+
+### Category Pie Chart
+![Category Pie Chart](category_pie_chart.png)
+
+### Category Bar Chart
+![Category Bar Chart](category_bar_chart.png)
+
+### Daily Spending Trend
+![Daily Spending Trend](daily_spending_chart.png)
