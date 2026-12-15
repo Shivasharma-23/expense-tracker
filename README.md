@@ -1,38 +1,80 @@
 # Expense Tracker
 
-A beginner-friendly Python application to manage daily expenses.
+A command-line expense management application built with Python and SQLite. Track daily spending, manage monthly budgets, analyze expenses, and visualize spending patterns.
 
 ## Features
-- Add expenses
-- View all expenses
-- Calculate total expenses
+
+- Add, view, update, and delete expenses
+- Validate expense names, amounts, and categories
 - Filter expenses by category
-- Validate expense amounts
-- Save expenses in a text file
 - Generate monthly expense reports
+- Set monthly budgets and monitor spending
+- Filter expenses by date range
+- Export expenses to CSV
+- View category-wise expense analytics
+- Generate category pie charts and bar charts
+- Visualize daily spending trends
+- Persistent storage using SQLite
+- Automated unit tests
 
 ## Technologies Used
+
 - Python
-- File Handling
-- Unit Testing
+- SQLite
+- Matplotlib
+- CSV
+- unittest
 - Git and GitHub
 
-## Menu Options
+## Project Structure
 
-1. Add Expense
-2. View Expenses
-3. Total Expenses
-4. Filter By Category
-5. Monthly Report
+```text
+expense-tracker/
+├── main.py
+├── database.py
+├── test_main.py
+├── README.md
+├── .gitignore
+```
 
-## How to Run
+## Getting Started
 
-1. Download or clone the repository.
-2. Open the project folder in VS Code.
-3. Run:
+### 1. Clone the repository
 
+```bash
+git clone https://github.com/Shivasharma-23/expense-tracker.git
+```
+
+### 2. Navigate into the project
+
+```bash
+cd expense-tracker
+```
+
+### 3. Install dependency
+
+```bash
+python -m pip install matplotlib
+```
+
+### 4. Run the application
+
+```bash
 python main.py
+```
 
-## How to Run Tests
+## Run Tests
 
+```bash
 python -m unittest -v
+```
+
+## Database
+
+The application uses SQLite for persistent expense and budget storage. The database is created locally when the application starts.
+
+## Author
+
+Shiva Sharma
+
+GitHub: [Shivasharma-23](https://github.com/Shivasharma-23)
