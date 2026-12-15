@@ -10,7 +10,6 @@ class TestExpenseTracker(unittest.TestCase):
         main.add_expense()
 
         mock_add_expense_db.assert_called_once()
-
         args = mock_add_expense_db.call_args[0]
 
         self.assertEqual(args[0], "Lunch")
@@ -73,7 +72,6 @@ class TestExpenseTracker(unittest.TestCase):
     @patch("builtins.print")
     def test_filter_by_category(self, mock_print, mock_file, mock_input):
         main.filter_by_category()
-
         printed_text = " ".join(
             str(call) for call in mock_print.call_args_list
         )
@@ -136,7 +134,6 @@ class TestExpenseTracker(unittest.TestCase):
              patch("builtins.print") as mock_print:
 
             main.set_budget()
-
             mock_set_budget.assert_called_once_with("2026-12", 6000.0)
             print(mock_print.call_args_list)
     def test_budget_status(self):
