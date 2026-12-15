@@ -2,12 +2,9 @@ import csv
 import matplotlib.pyplot as plt
 from database import get_category_spending, get_daily_spending
 from datetime import datetime
-from database import add_expense_db, update_expense_db, set_monthly_budget, get_monthly_budget, get_monthly_spending
+from database import update_expense_db, set_monthly_budget, get_monthly_budget, get_monthly_spending
 from database import create_database, add_expense_db, get_expenses_db, update_expense_db, delete_expense_db
 from database import (
-    create_database,
-    add_expense_db,
-    get_expenses_db,
     get_expenses_by_date_range, get_category_spending
 )
 def add_expense():
